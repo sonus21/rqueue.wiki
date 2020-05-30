@@ -1,4 +1,3 @@
-## Queue Priority
 Rqueue supports two types of priority
 
 1. Weighted 
@@ -37,4 +36,8 @@ In Strict priority case, poller would always first poll from the highest priorit
 
 
 This algorithm is implemented in [StrictPriorityPoller](https://github.com/sonus21/rqueue/blob/652ec46c52dc6f06604d500c15ac11a8633eb602/rqueue/src/main/java/com/github/sonus21/rqueue/listener/StrictPriorityPoller.java)
+
+### Additional Configuration
+* `rqueue.add.default.queue.with.queue.level.priority`:  This flags controls whether the default queue should be added in the listeners where priority has been defined like `priority="critical=5,high=3"`, if we add then the such queues will have one additional level that would be the default one, the default value is `true`. 
+* `rqueue.default.queue.with.queue.level.priority`:  The priority of the default queue, when `rqueue.add.default.queue.with.queue.level.priority` is true, by default queue is placed in the middle.
 

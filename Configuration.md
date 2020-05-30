@@ -154,6 +154,3 @@ More than one message converter can be used as well, when more than one message 
 
 * `rqueue.retry.per.poll` : The number of times, a polled message should be tried before declaring it dead or putting it back in the simple queue. The default value is `1`, that means a message would be executed only once and next execution will happen on next poll.
  While if we increase this to `N` then the polled message would be tries consecutively N times before it will be made available for other listeners.
-* `rqueue.add.default.queue.with.queue.level.priority`:  This flags controls whether the default queue should be added in the listeners where priority has been defined like `priority="critical=5,high=3"`, if we add then the such queues will have one additional level that would be the default one, the default value is `true`. 
-* `rqueue.default.queue.with.queue.level.priority`:  The priority of the default queue, when `rqueue.add.default.queue.with.queue.level.priority` is true, by default queue is placed in the middle.
-
