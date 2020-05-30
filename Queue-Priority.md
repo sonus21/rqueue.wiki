@@ -25,12 +25,14 @@ Let's say there're three queues
 |Q2   | 4      |
 |Q3   | 2      | 
 
-#### Weighted Priority
+Weighted Priority
+-
 Weighted priority works in round robin fashion, in this example Q1 would be polled 6 times, Q2 4 times and Q3 2 times and again this process repeats.  After polling if it's found that any queue does not have more jobs than their weight is reduced by Δ e.g Q1 does not have any item then it's weight is reduces by `Δ = currentWeight * (1-(6/(6+4+2))`. As soon as the weight becomes <= 0, queue is inactive and weight is reinitialised when all queues become inactive.
 
 This algorithm is implemented in [WeightedPriorityPoller](https://github.com/sonus21/rqueue/blob/652ec46c52dc6f06604d500c15ac11a8633eb602/rqueue/src/main/java/com/github/sonus21/rqueue/listener/WeightedPriorityPoller.java)
 
-#### Strict Priority
+Strict Priority
+-
 In Strict priority case, poller would always first poll from the highest priority queue, that's Q1 here. After polling if it encounters that queue does not have any element than that queue becomes inactive for **polling interval**, to avoid starvation a queue can be inactive for maximum of 1 minute.
 
 
