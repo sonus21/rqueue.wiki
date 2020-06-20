@@ -83,7 +83,7 @@ When using Requeue's producer and consumer on two different machine, then you ca
 |       Rqueue          |    |    +-----+    |    |         Rqueue         |
 |                       |    |               |    |    +----------------+  |                    |
 | +----------------+    |    |    +-----+    |    |    |Rqueue Scheduler|  |                    
-| |Rqueue Scheduler|----+----+--->|Redis|<---+----+--->|----------------+  |
+| |Rqueue Producer |----+----+--->|Redis|<---+----+--->|----------------+  |
 | +----------------+    |    |    +-----+    |    |    | Rqueue Consumer|  |
 |                       |    |               |    |    +----------------+  |
 |                       |    |    +-----+    |    |                        |
