@@ -70,8 +70,7 @@ class AppMessageSender {
    }
 } 
 ```
-
-When using Requeue's producer and consumer on two different machine, then you can disable Rqueue scheduler using
+If you have configured a producer and consumer on two different machines then you can disable Rqueue scheduler on producer machine using
 `rqueue.scheduler.enabled=false` once we turn off Rqueue scheduler on producer application. 
 
 ```text
@@ -137,7 +136,8 @@ public class MessageListener {
 Message Processor/Callback
 ---------------------------
 Rqueue supports following message processors. Message processors can be used for different purpose, some use case could be setting up tracer, creating transaction etc. 
-* Pre Execution Processor: This message processor is called before calling the handler methods, if the method returns `false` then message handler won't be called.
+#### Pre Execution Processor
+ This message processor is called before calling the handler methods, if the method returns `false` then message handler won't be called.
 
 ```java
 class RqueueConfiguration{
@@ -154,7 +154,9 @@ class RqueueConfiguration{
   } 
 }
 ```
-* Discard Execution Processor: This message processor would be called whenever a message is discarded due to retry limit exceed.
+
+#### Discard Execution Processor
+This message processor would be called whenever a message is discarded due to retry limit exceed.
 
 ```java
 class RqueueConfiguration{
@@ -172,7 +174,8 @@ class RqueueConfiguration{
 }
 ```
 
-* Dead Letter Queue Processor: This message processor would be called whenever a message is moved to dead letter queue.
+#### Dead Letter Queue Processor
+This message processor would be called whenever a message is moved to dead letter queue.
 ```java
 class RqueueConfiguration{
   private MessageProcessor deadLetterQueueMessageProcessor(){
@@ -187,7 +190,9 @@ class RqueueConfiguration{
   } 
 }
 ```
-* Manual Deletion Processor: This message processor would be called whenever a message is deleted manually.
+#### Manual Deletion Processor
+
+This message processor would be called whenever a message is deleted manually.
 ```java
 class RqueueConfiguration{
   private MessageProcessor manualDeletionMessageProcessor(){
@@ -203,7 +208,8 @@ class RqueueConfiguration{
   } 
 }
 ```
-* Post Execution Processor: This message processor is called post the execution of message handler.
+#### Post Execution Processor
+This message processor is called post the execution of message handler.
 
 ```java
 class RqueueConfiguration{
