@@ -1,6 +1,7 @@
-The Rqueue provides an abstraction over Redis for Queue, it provides two types of queues. 
-* Simple purpose queue
-* Delayed queue
+The Rqueue provides an abstraction over Redis for Producer and Consumer use case.
+The library provides two types of queues to for producer/consumer. 
+* General queue (FIFO)
+* Delay queue (Priority queue)
 
 Rqueue has been designed to handle different use cases and scenarios. 
 
@@ -19,9 +20,9 @@ Rqueue Broker runs scheduled job as well as it communicates with Redis.
 |       Rqueue          |    +--->|Redis|<---+    |         Rqueue         |
 | +----------------+    |    |    +-----+    |    |    +----------------+  |                    
 | |Rqueue Scheduler|    |    |               |    |    |Rqueue Scheduler|  |
-| +----------------+    |    |    +-----+    |    |    +----------------+  |
+| |----------------|    |    |    +-----+    |    |    |----------------|  |
 | |Rqueue Producer |<---+----+--->|Redis|<---+----+--->|Rqueue Producer |  |
-| +----------------+    |    |    +-----+    |    |    +----------------+  |
+| |----------------|    |    |    +-----+    |    |    |----------------|  |
 | | Rqueue Consumer|    |    |               |    |    |Rqueue Consumer |  |
 | +----------------+    |    |    +-----+    |    |    +----------------+  |                
 +-----------------------+    +--->|Redis|<---+    +------------------------+
@@ -29,8 +30,8 @@ Rqueue Broker runs scheduled job as well as it communicates with Redis.
 ```  
 
 Rqueue can be used to run consumer and producer on two different machines,
-where on one machine only producers would be running while on another machine
-only consumers would be running. 
+where on one machine only producer(s) would be running while on another machine
+only consumer(s) would be running. 
 
 
 ```text
@@ -42,7 +43,7 @@ only consumers would be running.
 |       Rqueue          |    +--->|Redis|<---+    |         Rqueue         |
 | +----------------+    |    |    +-----+    |    |    +----------------+  |                    
 | |Rqueue Scheduler|    |    |    +-----+    |    |    |Rqueue Scheduler|  |
-| +----------------|----+----+--->|Redis|<---+----+--->|----------------+  |
+| |----------------+----+----+--->|Redis|<---+----+--->|----------------|  |
 | |Rqueue Producer |    |    |    +-----+    |    |    |Rqueue Consumer |  |
 | +----------------+    |    |    +-----+    |    |    +----------------+  |
 +-----------------------+    +--->|Redis|<---+    +------------------------+
