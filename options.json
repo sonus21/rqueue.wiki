@@ -1,0 +1,25 @@
+{
+  "menu": {
+    "item": "{{#levelRepeat}}  {{/levelRepeat}}* [{{{title}}}]({{{link}}})\n",
+    "category": "{{#levelRepeat}}  {{/levelRepeat}}* {{#link}}[{{{title}}}]({{{link}}}){{/link}}{{^link}}{{{title}}}{{/link}}\n{{{subitems}}}",
+    "category-1": "{{{subitems}}}\n"
+  },
+  "rules": {
+    "exclude": [
+      "Configuration.md"
+    ],
+    "order": [
+      "Home.md",
+      "Producer-Consumer.md",
+      "Queue-Priority.md",
+      "Redis-Configuration.md",
+      "Message-Deduplication.md",
+      "Dashboard.md"
+    ]
+  },
+  "separator": ":-",
+  "linkTemplate": "./%s",
+  "menuFile": "_Sidebar.md",
+  "multilang": false,
+  "menuOnly": true
+}
