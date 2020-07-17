@@ -252,7 +252,7 @@ class MessageSender {
    public void sendMessage(SimpleMessage message){
       String id = message.getId();
       //TODO handle error case
-      messageRepository.addEnqueueAt(id, System.System.currentTimeMillis());
+      messageRepository.addEnqueueAt(id, System.currentTimeMillis());
       rqueueMessageSender.enqueueIn("simple-queue", message,  Duration.ofMinutes(10));
    }
 }
@@ -269,6 +269,8 @@ class UniqueMessageProcessor implements MessageProcessor{
        // here you can get id using composite fields, add a method to find the unique id
       String messageId = ((SimpleMessage)message).getId();
       Long latestEnqueueTime= messageRepository.getLatestEnqueueAt(messageId) ;
+      // no entry return true
+      // no new message return true
       return latestEnqueueTime==null || latestEnqueueTime<=rqueueMessage.getQueuedTime();
     }
    return true;
@@ -276,21 +278,64 @@ class UniqueMessageProcessor implements MessageProcessor{
 }
 ```
 
-Rqueue configuration, that uses preExecutorMessageProcessor to skip messages.
+Rqueue configuration, that uses preExecutionMessageProcessor to skip messages.
 
 ```java
 class RqueueConfiguration{
   @Bean 
-  public MessageProcessor preExecutorMessageProcessor(){
+  public MessageProcessor preExecutionMessageProcessor(){
      return new UniqueMessageProcessor();
   }
 
   @Bean
   public SimpleRqueueListenerContainerFactory simpleRqueueListenerContainerFactory(){
      SimpleRqueueListenerContainerFactory factory = new SimpleRqueueListenerContainerFactory(); 
-     MessageProcessor preExecutorMessageProcessor = preExecutorMessageProcessor();
-     factory.setPreExecutionMessageProcessor(preExecutorMessageProcessor);
+     MessageProcessor preExecutionMessageProcessor = preExecutionMessageProcessor();
+     factory.setPreExecutionMessageProcessor(preExecutionMessageProcessor);
      return factory;
   } 
 }
 ```
+
+If your use case requires that older message should be executed while new one should be ignored than you can also implement that using
+pre execution message processor.
+
+```java
+interface MessageRepository {
+  Long getEnqueueAt(String messageId);
+  void saveEnqueueAt(String messageId, Long time);
+}
+
+class MessageSender {
+   @Autowired RqueueMessageSender rqueueMessageSender;
+   public void sendMessage(SimpleMessage message){
+      rqueueMessageSender.enqueueIn("simple-queue", message,  Duration.ofMinutes(10));
+   }
+}
+```
+
+```java
+class UniqueMessageProcessor implements MessageProcessor{
+  @Autowired MessageRepository messageRepository;
+  @Override 
+  boolean process(Object message, RqueueMessage rqueueMessage){
+     if(message instanceof SimpleMessage){
+      String messageId = ((SimpleMessage)message).getId();
+      Long enqueueAt= messageRepository.getEnqueueAt(messageId) ;
+      if( enqueueAt == null ){
+        messageRepository.saveEnqueueAt(messageId, System.currentTimeMillis()) ;
+        return  true;
+      }
+      // allow running the same message multiple times
+      return enqueueAt==rqueueMessage.getQueuedTime();
+    }
+   return true;
+  }
+}
+```
+
+##### This does not handle the following cases
+* Multiple similar messages enqueue at the same time.
+* Multiple similar messages are trying to run at the same time.
+* Enqueuing new message when the existing one is running.
+* Enqueuing new message when the older message was discarded.
