@@ -113,22 +113,3 @@ In such cases, you can increase thread pool size, the number of threads used for
 * `rqueue.scheduler.delayed.message.time.interval=5000` At what interval message should be moved from delayed queue to normal queue. 
 The default value is 5 seconds, that means, you can observe minimum delay of 5 seconds in delayed message consumption.   
 
-  
-Message Headers
----------------
-Rqueue exposed few message headers that can be used for tracing or some other purpose. 
-* Message ID `@Header(RqueueMessageHeaders.ID) String messageId`
-* Destination `@Header(RqueueMessageHeaders.DESTINATION) String queueName`
-* Rqueue Message   `@Header(RqueueMessageHeaders.MESSAGE) RqueueMessage message`
-
-```java
-@Component
-@Slf4j
-public class MessageListener {
-  @RqueueListener(value = "push-notification-queue",numRetries="3", 
-    deadLetterQueue="failed-notification-queue")
-  public void onMessage(Notification notification, @Header(RqueueMessageHeaders.ID) String messageId) {
-    log.info("Push notification: {} {}", notification, messageId);
-  }
-}
-```

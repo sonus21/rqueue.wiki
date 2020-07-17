@@ -176,6 +176,26 @@ public class MessageListener {
 * A task would be retried without any further configuration
 * Method arguments are handled automatically, as in above example even task of `Job` type can be executed by workers.
 
+  
+Message Headers
+---------------
+Rqueue exposed few message headers that can be used for tracing or other purpose. 
+* Message ID `@Header(RqueueMessageHeaders.ID) String messageId`
+* Destination `@Header(RqueueMessageHeaders.DESTINATION) String queueName`
+* Rqueue Message   `@Header(RqueueMessageHeaders.MESSAGE) RqueueMessage message`
+
+```java
+@Component
+@Slf4j
+public class MessageListener {
+  @RqueueListener(value = "push-notification-queue",numRetries="3", 
+    deadLetterQueue="failed-notification-queue")
+  public void onMessage(Notification notification, @Header(RqueueMessageHeaders.ID) String messageId) {
+    log.info("Push notification: {} {}", notification, messageId);
+  }
+}
+```
+
 ## Migration from 1.x to 2.x
 Set redis key **__rq::version=1** or add `rqueue.db.version=1` in the properties file, this is required to handle data present in the old queues.
 It's safe to use version 2.x if existing queues do not have any tasks to process. Look for the results of following redis commands.
