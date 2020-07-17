@@ -2,8 +2,8 @@
   * [Producer Consumer](./producer-consumer)
   * [Queue Priority](./queue-priority)
   * [Redis Configuration](./redis-configuration)
-  * [Message Deduplication](./message-deduplication)
   * [Callbacks and Events](./callback-events)
+  * [Message Deduplication](./message-deduplication)
   * [Dashboard](./dashboard)
   * [Monitoring](./monitoring)
 
