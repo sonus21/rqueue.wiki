@@ -76,7 +76,7 @@ class RqueueConfiguration{
 }
 ```
 #### Post Execution Processor
-This message processor is called post the execution of message handler.
+This message processor is called on successful consumption of the message.
 
 ```java
 class RqueueConfiguration{
