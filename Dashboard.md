@@ -28,7 +28,8 @@ All paths are under `/rqueue/**`. for authentication add interceptor(s) that wou
 ## Dashboard Configurations
 
 * `rqueue.web.enable` : Whether web dashboard is enabled or not, by default dashboard is enabled.
-* `rqueue.web.max.message.move.count`: From utility tab one or more messages can be moved to other queue, by default on one request it will move `1000` messages, if you want larger/smaller number of messages to be moved then change this number.
+* `rqueue.web.url.prefix` :Web dashboard URL prefix, it should be set when you have put rqueue service behind api-gateway that has some prefix like `my-service` than the value for this would `/my-service/` 
+* `rqueue.web.max.message.move.count` : From utility tab one or more messages can be moved to other queue, by default on one request it will move `1000` messages, if you want larger/smaller number of messages to be moved then change this number.
 * `rqueue.web.collect.listener.stats` : Whether the task execution status should be collected or not, when this is enabled than one or more background threads are put in place to aggregate metrics.
 * `rqueue.web.collect.listener.stats.thread.count` : This controls thread count for metrics aggregation.
 * `rqueue.web.statistic.history.day` : By default metrics are stored for 90 days, change this number to accommodate your use case.

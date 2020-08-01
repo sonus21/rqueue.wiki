@@ -113,3 +113,29 @@ In such cases, you can increase thread pool size, the number of threads used for
 * `rqueue.scheduler.delayed.message.time.interval=5000` At what interval message should be moved from delayed queue to normal queue. 
 The default value is 5 seconds, that means, you can observe minimum delay of 5 seconds in delayed message consumption.   
 
+
+### Dead Letter Queue Consumer/Listener
+By default, an application can't attach a listener to dead letter queue, if you want to attach a dead letter queue listener for a queue than set `deadLetterQueueListenerEnabled` of `RqueueListener` annotation.
+
+Example configuration
+
+```java
+@Component
+@Slf4j
+public class MessageListener {
+  @RqueueListener(value = "job-queue", 
+    numRetries="3",
+    deadLetterQueueListenerEnabled="true", 
+    deadLetterQueue="failed-job-queue",
+    concurrency="5-10")
+  public void onMessage(Job job) {
+    log.info("Job alert: {}", job);
+  }
+  
+  @RqueueListener(value = "failed-job-queue",concurrency="1")
+  public void onMessage(Job job) {
+    log.info("Job alert: {}", job);
+  }
+}
+```
+
