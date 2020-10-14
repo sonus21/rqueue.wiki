@@ -1,5 +1,5 @@
 <div>
-   <img  align="left" src="https://raw.githubusercontent.com/sonus21/rqueue/master/rqueue/src/main/resources/public/rqueue/img/android-chrome-192x192.png" alt="Rqueue Logo" width="40">
+   <img  align="left" src="https://raw.githubusercontent.com/sonus21/rqueue/master/rqueue-core/src/main/resources/public/rqueue/img/android-chrome-192x192.png" alt="Rqueue Logo" width="40">
    <h1 style="float:left">Rqueue</h1>
 </div>
 
@@ -7,22 +7,24 @@ Rqueue is an asynchronous task executor(worker) built for spring framework based
 
 ## Features
 
-* A message can be delayed for an arbitrary period or delivered immediately.
-* Multiple messages can be consumed in parallel by different workers.
-* Message delivery: It's guaranteed that a message is consumed **at least once**.  (Message would be consumed by a worker more than once due to the failure in the underlying worker/restart-process etc, otherwise exactly one delivery)
-* Support Redis cluster
-* Queue metrics
-* Different Redis connection for application and worker
-* Web interface for queue management and queue statistics
-* Automatic message serialization and deserialization
-* Queue concurrency
-* Group level queue priority(weighted and strict)
-* Sub queue priority(weighted and strict)
-* Task execution back off, exponential and fixed back off (default fixed back off)
-* Callbacks for different actions
-* Events 1. Bootstrap event 2. Task execution event.
+* **Message Scheduling/Delaying** : A message can be scheduled for any arbitrary period
+* **Competing Consumers** multiple messages can be consumed in parallel by different workers.
+* **Message delivery**: It's guaranteed that a message is consumed **at least once**.  (Message would be consumed by a worker more than once due to the failure in the underlying worker/restart-process etc, otherwise exactly one delivery)
+* **Redis cluster** : Redis cluster can be used with driver.
+* **Metrics** : In flight messages, waiting for consumption and delayed messages
+* **Web interface**:  a web interface to manage a queue and queue insights including latency
+* **Automatic message serialization and deserialization**
+* **Concurrency**: Concurrency of any queue can be configured
+* **Queue Priority** :
+    * Group level queue priority(weighted and strict)
+    * Sub queue priority(weighted and strict)
+* **Execution Backoff** : Exponential and fixed back off (default fixed back off)
+* **Callbacks** : Callbacks for dead letter queue, discard etc
+* **Events** 1. Bootstrap event 2. Task execution event.
+* **Unique message** : Unique message processing for a queue based on the message id
+* **Redis connection**: A different redis setup can be used for Rqueue
 
-#### NOTE: For Redis cluster, it's required to provide MASTER [connection](https://github.com/sonus21/rqueue/issues/19)
+#### NOTE: For Redis cluster, it's required to provide Lettuce client and MASTER [connection](https://github.com/sonus21/rqueue/issues/19)
 
 ## Configuration
 
@@ -32,16 +34,17 @@ Rqueue is an asynchronous task executor(worker) built for spring framework based
 * Add dependency
     * Gradle
     ```groovy
-        implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.0.1-RELEASE'
+        implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.1.0-RELEASE'
     ```
     * Maven
     ```xml
      <dependency>
         <groupId>com.github.sonus21</groupId>
         <artifactId>rqueue-spring-boot-starter</artifactId>
-        <version>2.0.1-RELEASE</version>
+        <version>2.1.0-RELEASE</version>
     </dependency>
     ```
+---
     
 ### Spring framework
 
@@ -49,14 +52,14 @@ Rqueue is an asynchronous task executor(worker) built for spring framework based
 * Add Dependency
     * Gradle
     ```groovy
-        implementation 'com.github.sonus21:rqueue-spring:2.0.1-RELEASE'
+        implementation 'com.github.sonus21:rqueue-spring:2.1.0-RELEASE'
     ```
     * Maven
     ```xml
      <dependency>
        <groupId>com.github.sonus21</groupId>
        <artifactId>rqueue-spring</artifactId>
-       <version>2.0.1-RELEASE</version>
+       <version>2.1.0-RELEASE</version>
      </dependency>
     ```
     
@@ -79,29 +82,29 @@ Rqueue supports two types of tasks.
 1. Execute tasks as soon as possible
 2. Delayed tasks (task that would be scheduled at given time or run in 5 minutes)
 
-All messages need to be sent using `RqueueMessageSender` bean's `enqueueXXX`, `enqueueInXXX` and `enqueueAtXXX` methods.
-It has handful number of `enqueue`, `enqueueIn`, `enqueueAt` methods, we can use one of them based on the use case.
+All messages need to be sent using `RqueueMessageEnqueuer` bean's `enqueueXXX`, `enqueueInXXX` and `enqueueAtXXX` methods.
+It has handful number of `enqueue`, `enqueueIn`, `enqueueAt` methods, we can use any of these methods based on the use case.
 
 ```java
 public class MessageService {
-  @AutoWired private RqueueMessageSender rqueueMessageSender;
+  @AutoWired private RqueueMessageEnqueuer rqueueMessageEnqueuer;
   
   public void doSomething(){
-    rqueueMessageSender.enqueue("simple-queue", "Rqueue is configured");
+    rqueueMessageEnqueuer.enqueue("simple-queue", "Rqueue is configured");
   }
   
   public void createJOB(Job job){
-    rqueueMessageSender.enqueue("job-queue", job);
+    rqueueMessageEnqueuer.enqueue("job-queue", job);
   }
   
   // send notification in 30 seconds
    public void sendNotification(Notification notification){
-    rqueueMessageSender.enqueueIn("notification-queue", notification, 30*1000L);
+    rqueueMessageEnqueuer.enqueueIn("notification-queue", notification, 30*1000L);
   }
   
   // enqueue At example
   public void createInvoice(Invoice invoice, Instant instant){
-    rqueueMessageSender.enqueueAt("invoice-queue", invoice, instant);
+    rqueueMessageEnqueuer.enqueueAt("invoice-queue", invoice, instant);
   }
   
   // enqueue with priority, when sub queues are used as explained in the queue priority section.
@@ -113,18 +116,18 @@ public class MessageService {
       private String value;
   } 
   public void sendSms(Sms sms, SmsPriority priority){
-    rqueueMessageSender.enqueueWithPriority("sms-queue", priority.value(), sms);
+    rqueueMessageEnqueuer.enqueueWithPriority("sms-queue", priority.value(), sms);
   }
 }
 ```
 
 
 ## Worker/Consumer/Task executor/Listener
-Any method that's part of spring bean, can be marked as worker/message listener using `RqueueListener` annotation
+Any method that's part of **spring bean**, can be marked as worker/message listener using `RqueueListener` annotation
 
 **Task execution policy:**
 
-1. By default, all tasks would be retried for Integer.MAX_VALUE number of times, queue having dead letter queue set would be retried for 3 times, if retry count is not provided.
+1. By default, all tasks would be retried for `Integer.MAX_VALUE` number of times, queue having dead letter queue set would be retried for `3` times, if retry count is not provided.
 2. If we do not need any retry then we need to set retry count to zero
 3. After retrying/executing a task N (>=1) times if we can't execute the given task then the task can be discarded or push to dead-letter-queue
 
