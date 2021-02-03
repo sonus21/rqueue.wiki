@@ -1,6 +1,7 @@
   * [Rqueue](./Home)
   * [Producer Consumer](./Producer-Consumer)
   * [Queue Priority](./Queue-Priority)
+  * [Middleware](./Middleware)
   * [Redis Configuration](./Redis-Configuration)
   * [Callbacks and Events](./Callback-Events)
   * [Message Deduplication](./Message-Deduplication)
