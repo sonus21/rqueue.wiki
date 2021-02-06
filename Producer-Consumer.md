@@ -1,15 +1,17 @@
-The Rqueue provides an abstraction over Redis for Producer and Consumer use case.
-The library provides two types of queues to for producer/consumer. 
+The Rqueue provides an abstraction over Redis for Producer and Consumer use case. The library
+provides two types of queues for producer/consumer.
+
 * General queue (FIFO)
 * Delay queue (Priority queue)
 
-Rqueue has been designed to handle different use cases and scenarios. 
+Rqueue has been designed to handle different use cases and scenarios.
 
-Read More about Rqueue Design at [Introducing Rqueue: Redis Queue](https://medium.com/@sonus21/introducing-rqueue-redis-queue-d344f5c36e1b) 
+Read More about Rqueue Design
+at [Introducing Rqueue: Redis Queue](https://medium.com/@sonus21/introducing-rqueue-redis-queue-d344f5c36e1b)
 
 Rqueue Architecture
 --------------------
-Rqueue Broker runs scheduled job as well as it communicates with Redis. 
+Rqueue Broker runs scheduled job as well as it communicates with Redis.
 
 ```text
 +-----------------------+                         +------------------------+
@@ -29,10 +31,8 @@ Rqueue Broker runs scheduled job as well as it communicates with Redis.
                                   +-----+                                 
 ```  
 
-Rqueue can be used to run consumer and producer on two different machines,
-where on one machine only producer(s) would be running while on another machine
-only consumer(s) would be running. 
-
+Rqueue can be used to run consumer and producer on two different machines, where on one machine only
+producer(s) would be running while on another machine only consumer(s) would be running.
 
 ```text
 +-----------------------+                         +------------------------+
@@ -54,25 +54,32 @@ Rqueue can't be directly used to push message on a queue, to push a message the 
 register queues using `registerQueue` methods of `MessageSender` interface.
 
 For example
+
 ```java
+
 @Component
 class AppMessageSender {
-   @Autowirted RqueueMessageSender rqueueMessageSender;
-   @PostConstruct
-   public void init(){
-      for(String queue: queues ) {
-         String[] priorities = getPriority(queue);
-         rqueueMessageSender.registerQueue(queue, priorities);
-      }
-   }
 
-   private String[] getPriority(String queue){
+  @Autowirted
+  RqueueMessageSender rqueueMessageSender;
+
+  @PostConstruct
+  public void init() {
+    for (String queue : queues) {
+      String[] priorities = getPriority(queue);
+      rqueueMessageSender.registerQueue(queue, priorities);
+    }
+  }
+
+  private String[] getPriority(String queue) {
     return new String[]{};
-   }
+  }
 } 
 ```
-If you have configured a producer and consumer on two different machines then you can disable Rqueue scheduler on producer machine using
-`rqueue.scheduler.enabled=false` once we turn off Rqueue scheduler on producer application. 
+
+If you have configured a producer and consumer on two different machines then you can disable Rqueue
+scheduler on producer machine using
+`rqueue.scheduler.enabled=false` once we turn off Rqueue scheduler on producer application.
 
 ```text
 +-----------------------+                         +------------------------+
@@ -91,48 +98,61 @@ If you have configured a producer and consumer on two different machines then yo
                                   +-----+                                 
 ```  
 
-
 ### Rqueue Scheduler
-Rqueue scheduler is very flexible, it can be customized on different parameters. Following are supported configurations.
 
-* `rqueue.scheduler.enabled=true` By default, the scheduler would be running on all machines, though it's not required,
- since running scheduler on one machine should be sufficient, disable Rqueue scheduler using this flag. 
-* `rqueue.scheduler.listener.shared=true` Rqueue scheduler communicated with Redis consumer Redis PUB/SUB. 
-This communication allows Rqueue to handle the message where messages have not been moved from delayed/processing queue to original queue. 
-Rqueue uses RedisMessageListenerContainer of Spring Redis data to handle the Redis PUB/SUB communication.
-If you're using same Redis connection than the same RedisMessageListenerContainer container can be used shared for the Application and Rqueue code.
-The sharing of  `RedisMessageListenerContainer` container is controlled using this flag.
-If sharing is disabled than Rqueue would create a new container to communicate with Redis. 
-* `rqueue.scheduler.redis.enabled=true` Event based message movement can be turned off using this setting.
-* `rqueue.scheduler.auto.start=true` Rqueue scheduler also have thread pools, that handles the message. 
-If you would like to use only event based message movement than set auto start as false.
-* `rqueue.scheduler.delayed.message.thread.pool.size=5` There could be many delayed queues, in that case Rqueue has to move more messages from ZSET to LIST. 
-In such cases, you can increase thread pool size, the number of threads used for message movement is minimum of queue count and pool size.
-* `rqueue.scheduler.processing.message.thread.pool.size=1` there could be some dead message in processing queue as well, if you're seeing large number of dead messages in processing queue,
- then you should increase the thread pool size. Processing queue is used for at least once message delivery guarantee.  
-* `rqueue.scheduler.delayed.message.time.interval=5000` At what interval message should be moved from delayed queue to normal queue. 
-The default value is 5 seconds, that means, you can observe minimum delay of 5 seconds in delayed message consumption.   
+Rqueue scheduler is very flexible, it can be customized on different parameters. Following are
+supported configurations.
 
+* `rqueue.scheduler.enabled=true` By default, the scheduler would be running on all machines, though
+  it's not required, since running scheduler on one machine should be sufficient, disable Rqueue
+  scheduler using this flag.
+* `rqueue.scheduler.listener.shared=true` Rqueue scheduler communicated with Redis consumer Redis
+  PUB/SUB. This communication allows Rqueue to handle the message where messages have not been moved
+  from delayed/processing queue to original queue. Rqueue uses RedisMessageListenerContainer of
+  Spring Redis data to handle the Redis PUB/SUB communication. If you're using same Redis connection
+  than the same RedisMessageListenerContainer container can be used shared for the Application and
+  Rqueue code. The sharing of  `RedisMessageListenerContainer` container is controlled using this
+  flag. If sharing is disabled than Rqueue would create a new container to communicate with Redis.
+* `rqueue.scheduler.redis.enabled=true` Event based message movement can be turned off using this
+  setting.
+* `rqueue.scheduler.auto.start=true` Rqueue scheduler also have thread pools, that handles the
+  message. If you would like to use only event based message movement than set auto start as false.
+* `rqueue.scheduler.delayed.message.thread.pool.size=5` There could be many delayed queues, in that
+  case Rqueue has to move more messages from ZSET to LIST. In such cases, you can increase thread
+  pool size, the number of threads used for message movement is minimum of queue count and pool
+  size.
+* `rqueue.scheduler.processing.message.thread.pool.size=1` there could be some dead message in
+  processing queue as well, if you're seeing large number of dead messages in processing queue, then
+  you should increase the thread pool size. Processing queue is used for at least once message
+  delivery guarantee.
+* `rqueue.scheduler.delayed.message.time.interval=5000` At what interval message should be moved
+  from delayed queue to normal queue. The default value is 5 seconds, that means, you can observe
+  minimum delay of 5 seconds in delayed message consumption.
 
 ### Dead Letter Queue Consumer/Listener
-By default, an application can't attach a listener to dead letter queue, if you want to attach a dead letter queue listener for a queue than set `deadLetterQueueListenerEnabled` of `RqueueListener` annotation.
+
+By default, an application can't attach a listener to dead letter queue, if you want to attach a
+dead letter queue listener for a queue than set `deadLetterQueueListenerEnabled` of `RqueueListener`
+annotation.
 
 Example configuration
 
 ```java
+
 @Component
 @Slf4j
 public class MessageListener {
-  @RqueueListener(value = "job-queue", 
-    numRetries="3",
-    deadLetterQueueListenerEnabled="true", 
-    deadLetterQueue="failed-job-queue",
-    concurrency="5-10")
+
+  @RqueueListener(value = "job-queue",
+      numRetries = "3",
+      deadLetterQueueListenerEnabled = "true",
+      deadLetterQueue = "failed-job-queue",
+      concurrency = "5-10")
   public void onMessage(Job job) {
     log.info("Job alert: {}", job);
   }
-  
-  @RqueueListener(value = "failed-job-queue",concurrency="1")
+
+  @RqueueListener(value = "failed-job-queue", concurrency = "1")
   public void onMessage(Job job) {
     log.info("Job alert: {}", job);
   }
