@@ -1,6 +1,6 @@
   * [Rqueue](./Home)
   * [Producer Consumer](./Producer-Consumer)
-  * [Producer Consumer](./Message-Handling)
+  * [Message Handling](./Message-Handling)
   * [Queue Priority](./Queue-Priority)
   * [Middleware](./Middleware)
   * [Redis Configuration](./Redis-Configuration)
