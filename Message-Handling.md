@@ -1,11 +1,11 @@
 Rqueue supports two types of message handling
 
-* One message is handed over to one the listener/handler/consumer
-* One message is handed over to multiple listeners/handlers/consumers
+* Unicast: One message is handed over to one the listener/handler/consumer
+* Multicast: One message is handed over to multiple listeners/handlers/consumers
 
 [![Message Handling](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/rqueue-message-flow.jpg)](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/qrqueue-message-flow.jpg)
 
-## Message Multiplexing
+## Message Multicasting
 
 Multiple listeners can be attached with any queue, when more than one message consumers are working
 for the same queue then one of them must be designed as primary. Retry and every other things works

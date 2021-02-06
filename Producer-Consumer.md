@@ -25,11 +25,43 @@ Rqueue Broker runs scheduled job as well as it communicates with Redis.
 | |----------------|    |    |    +-----+    |    |    |----------------|  |
 | |Rqueue Producer |<---+----+--->|Redis|<---+----+--->|Rqueue Producer |  |
 | |----------------|    |    |    +-----+    |    |    |----------------|  |
-| | Rqueue Consumer|    |    |               |    |    |Rqueue Consumer |  |
+| |Rqueue Consumer |    |    |               |    |    |Rqueue Consumer |  |
 | +----------------+    |    |    +-----+    |    |    +----------------+  |                
 +-----------------------+    +--->|Redis|<---+    +------------------------+
                                   +-----+                                 
 ```  
+
+An application can work in both modes(producer and consumer) but if application try to push message
+to unknown queue then it would throw QueueDoesNotExist error. This error can be solved
+using `registerQueue` but there's a race condition in that case registered queues could be deleted.
+So again you can receive QueueDoesNotExist error, you can avoid this error by listening to
+RqueueBootStrapEvent, you should register queues only when your application receives bootstrap
+event.
+
+```java
+
+@Component
+class AppMessageSender implements ApplicationListener<RqueueBootStrapEvent> {
+
+  @Autowired
+  private RqueueMessageSender rqueueMessageSender;
+
+  @Override
+  public void onApplicationEvent(RqueueBootstrapEvent event) {
+    if (!event.isStartup()) {
+      return;
+    }
+    for (String queue : queues) {
+      String[] priorities = getPriority(queue);
+      rqueueMessageSender.registerQueue(queue, priorities);
+    }
+  }
+
+  private String[] getPriority(String queue) {
+    return new String[]{};
+  }
+} 
+```
 
 Rqueue can be used to run consumer and producer on two different machines, where on one machine only
 producer(s) would be running while on another machine only consumer(s) would be running.
@@ -60,8 +92,8 @@ For example
 @Component
 class AppMessageSender {
 
-  @Autowirted
-  RqueueMessageSender rqueueMessageSender;
+  @Autowired
+  private RqueueMessageSender rqueueMessageSender;
 
   @PostConstruct
   public void init() {
@@ -80,6 +112,8 @@ class AppMessageSender {
 If you have configured a producer and consumer on two different machines then you can disable Rqueue
 scheduler on producer machine using
 `rqueue.scheduler.enabled=false` once we turn off Rqueue scheduler on producer application.
+
+You should also set `rqueue.mode=PRODUCER`, otherwise you may observe QueueDoesNotExist error
 
 ```text
 +-----------------------+                         +------------------------+
