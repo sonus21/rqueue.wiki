@@ -31,6 +31,7 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
 * **Long execution job**: Long running jobs can check in periodically.
 * **Middleware**:  Add one or more middleware, middlewares are called before listener method.
 * **Message Multiplexing**: Call more than one message listeners on a message.
+* **Reactive Programming**: Supports reactive Redis and spring webflux
 
 #### NOTE: For Redis cluster, it's required to provide Lettuce client and MASTER [connection](https://github.com/sonus21/rqueue/issues/19)
 
@@ -43,14 +44,14 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
 * Add dependency
     * Gradle
     ```groovy
-        implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.1.0-RELEASE'
+        implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.7.0-RELEASE'
     ```
     * Maven
     ```xml
      <dependency>
         <groupId>com.github.sonus21</groupId>
         <artifactId>rqueue-spring-boot-starter</artifactId>
-        <version>2.1.0-RELEASE</version>
+        <version>2.7.0-RELEASE</version>
     </dependency>
     ```
 
@@ -63,14 +64,14 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
 * Add Dependency
     * Gradle
     ```groovy
-        implementation 'com.github.sonus21:rqueue-spring:2.1.0-RELEASE'
+        implementation 'com.github.sonus21:rqueue-spring:2.7.0-RELEASE'
     ```
     * Maven
     ```xml
      <dependency>
        <groupId>com.github.sonus21</groupId>
        <artifactId>rqueue-spring</artifactId>
-       <version>2.1.0-RELEASE</version>
+       <version>2.7.0-RELEASE</version>
      </dependency>
     ```
 
@@ -226,6 +227,16 @@ public class MessageListener {
   }
 }
 ```
+
+## Reactive programming (Reactive Redis or Webflux)
+
+Rqueue supports reactive programming for Spring Webflux and Reactive Redis. The Reactive feature
+must be enabled using `rqueue.reactive.enabled=true`, by default this is disabled.
+
+The only change is between the reactive app and non-reactive app is message enqueue process. The
+application must autowire `ReactiveRqueueMessageEnqueuer` and each enqueue method call
+returns `Mono<XYZ>` and this mono can be converted to blocking call. It can be combined with other
+Mono/Flux to produce result.
 
 ## Migration from 1.x to 2.x
 
