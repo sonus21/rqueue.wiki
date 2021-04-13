@@ -1,7 +1,5 @@
-#### Handle different type of messages by a single listener
-
----
-
+### Handle different type of messages by a single listener
+***
 There are times when you want to use the same message listener to execute different types of
 asynchronous tasks. In such cases you can create a superclass and multiple subclass for this class,
 in the listener you should use the superclass and subclass objects in enqueueing.
@@ -72,10 +70,8 @@ class FancyMessageListener {
 }
 ```
 
-#### How do we apply RateLimiting
-
----
-
+### How do we apply RateLimiting
+***
 Rate limiting can be only implemented using Middleware, in the middleware you can do whatever you
 want, so in this case we can check whether the given message should be allowed or rejected.
 
@@ -123,13 +119,11 @@ public class RqueueConfiguration {
 }
 ```
 
-#### Generic Message
-
----
-
+### Generic Message
+***
 Rqueue does not support generic class.
 
-#### Message are delayed in listener
+### Message are delayed in listener
 
 Generally all scheduled/non-scheduled message should be consumed by a listener within 5 seconds (
 polling interval/scheduled job polling interval). In some occasions there could be many messages in
@@ -148,8 +142,8 @@ If observe the value here is too high or so, in such cases you can set the value
 of `rqueue.scheduler.delayed.message.thread.pool.size` to some higher value, by default it's
 configured to use `3` threads.
 
-#### Retrieve a job position in queue
-
+### Retrieve a job position in queue
+***
 A job can be either of three status
 
 * Waiting for processing
