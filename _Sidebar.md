@@ -8,4 +8,4 @@
   * [Message Deduplication](./Message-Deduplication)
   * [Dashboard](./Dashboard)
   * [Monitoring](./Monitoring)
-  * [Faq](./Faq)
+  * [FAQ](./FAQ)
