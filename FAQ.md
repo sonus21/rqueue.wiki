@@ -1,8 +1,6 @@
-FAQs
-
 #### Handle different type of messages by a single listener
 
-----
+---
 
 There are times when you want to use the same message listener to execute different types of
 asynchronous tasks. In such cases you can create a superclass and multiple subclass for this class,
@@ -76,7 +74,7 @@ class FancyMessageListener {
 
 #### How do we apply RateLimiting
 
-----
+---
 
 Rate limiting can be only implemented using Middleware, in the middleware you can do whatever you
 want, so in this case we can check whether the given message should be allowed or rejected.
@@ -127,7 +125,7 @@ public class RqueueConfiguration {
 
 #### Generic Message
 
-----
+---
 
 Rqueue does not support generic class.
 
