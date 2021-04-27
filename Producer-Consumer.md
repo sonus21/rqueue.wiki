@@ -90,13 +90,16 @@ For example
 ```java
 
 @Component
-class AppMessageSender {
+class AppMessageSender implements ApplicationListener<RqueueBootStrapEvent> {
 
   @Autowired
   private RqueueMessageSender rqueueMessageSender;
 
-  @PostConstruct
-  public void init() {
+  @Override
+  public void onApplicationEvent(RqueueBootstrapEvent event) {
+    if (!event.isStartup()) {
+      return;
+    }
     for (String queue : queues) {
       String[] priorities = getPriority(queue);
       rqueueMessageSender.registerQueue(queue, priorities);
