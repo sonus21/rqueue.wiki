@@ -121,6 +121,18 @@ public class MessageService {
     rqueueMessageEnqueuer.enqueueIn("notification-queue", notification, 30 * 1000L);
   }
 
+  // send notification every 60 seconds
+  public void sendEveryMinuteNotification(Notification notification) {
+    rqueueMessageEnqueuer.enqueuePeriodic("notification-queue", notification, 60 * 1000L);
+  }
+
+  //  update payment status uniquely
+  public void updatePaymentStatus(PaymentRequest paymentRequest) {
+    // unique id is  referenceId
+    rqueueMessageEnqueuer
+        .enqueueUnique("payment-update-queue", paymentRequest.getReferenceId(), paymentRequest);
+  }
+
   // enqueue At example
   public void createInvoice(Invoice invoice, Instant instant) {
     rqueueMessageEnqueuer.enqueueAt("invoice-queue", invoice, instant);

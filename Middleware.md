@@ -1,4 +1,4 @@
-In many of the situations to we want to run some specific block of codes repetitively.Some use cases
+In many of the situations, we want to run some specific block of codes repetitively. Some use cases
 are
 
 * Log job detail
