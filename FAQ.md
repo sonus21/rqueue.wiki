@@ -1,4 +1,4 @@
-## Handle different type of messages by a single listener
+## How can we handle different type of messages by a single listener?
 
 There are times when you want to use the same message listener to execute different types of
 asynchronous tasks. In such cases you can create a superclass and multiple subclass for this class,
@@ -70,7 +70,7 @@ class FancyMessageListener {
 }
 ```
 
-## How do we apply RateLimiting
+## How do we apply rate limiting?
 
 Rate limiting can be only implemented using Middleware, in the middleware you can do whatever you
 want, so in this case we can check whether the given message should be allowed or rejected.
@@ -119,7 +119,7 @@ public class RqueueConfiguration {
 }
 ```
 
-## Generic Message
+## Does Rqueue support generic class?
 
 Rqueue does not support generic class.
 
@@ -170,7 +170,7 @@ class TestJobPosition {
 }
 ```
 
-## How do we scale Rqueue to process millions of message in an hour?
+## How can we scale Rqueue to process millions of message in an hour?
 
 * Use minimum number of queues, utilise same **low throughput** queue for multiple purposes.
 * Distribute queues among multiple machines
