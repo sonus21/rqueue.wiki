@@ -44,7 +44,7 @@ event.
 class AppMessageSender implements ApplicationListener<RqueueBootStrapEvent> {
 
   @Autowired
-  private RqueueMessageSender rqueueMessageSender;
+  private RqueueEndpointManager rqueueEndpointManager;
 
   @Override
   public void onApplicationEvent(RqueueBootstrapEvent event) {
@@ -53,7 +53,7 @@ class AppMessageSender implements ApplicationListener<RqueueBootStrapEvent> {
     }
     for (String queue : queues) {
       String[] priorities = getPriority(queue);
-      rqueueMessageSender.registerQueue(queue, priorities);
+      rqueueEndpointManager.registerQueue(queue, priorities);
     }
   }
 
@@ -93,7 +93,7 @@ For example
 class AppMessageSender implements ApplicationListener<RqueueBootStrapEvent> {
 
   @Autowired
-  private RqueueMessageSender rqueueMessageSender;
+  private RqueueEndpointManager rqueueEndpointManager;
 
   @Override
   public void onApplicationEvent(RqueueBootstrapEvent event) {
@@ -102,7 +102,7 @@ class AppMessageSender implements ApplicationListener<RqueueBootStrapEvent> {
     }
     for (String queue : queues) {
       String[] priorities = getPriority(queue);
-      rqueueMessageSender.registerQueue(queue, priorities);
+      rqueueEndpointManager.registerQueue(queue, priorities);
     }
   }
 
