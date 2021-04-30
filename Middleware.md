@@ -3,7 +3,8 @@ are
 
 * Log job detail
 * Profile listener method
-* Start some arbitrary transaction like newrelic transaction, Micrometer tracer etc
+* Start some arbitrary transaction like newrelic transaction, db transaction, distributed
+  transaction, Micrometer tracer etc
 * Rate limiting: some queue can only process 10 jobs in a minute while another queue can process any
   number of messages.
 * Concurrent job execution: A user's account updater job should not run concurrently.

@@ -1,5 +1,5 @@
-### Handle different type of messages by a single listener
-***
+## Handle different type of messages by a single listener
+
 There are times when you want to use the same message listener to execute different types of
 asynchronous tasks. In such cases you can create a superclass and multiple subclass for this class,
 in the listener you should use the superclass and subclass objects in enqueueing.
@@ -70,8 +70,8 @@ class FancyMessageListener {
 }
 ```
 
-### How do we apply RateLimiting
-***
+## How do we apply RateLimiting
+
 Rate limiting can be only implemented using Middleware, in the middleware you can do whatever you
 want, so in this case we can check whether the given message should be allowed or rejected.
 
@@ -119,11 +119,11 @@ public class RqueueConfiguration {
 }
 ```
 
-### Generic Message
-***
+## Generic Message
+
 Rqueue does not support generic class.
 
-### Message are delayed in listener
+## Why message are consumer late by a listener?
 
 Generally all scheduled/non-scheduled message should be consumed by a listener within 5 seconds (
 polling interval/scheduled job polling interval). In some occasions there could be many messages in
@@ -142,8 +142,8 @@ If observe the value here is too high or so, in such cases you can set the value
 of `rqueue.scheduler.delayed.message.thread.pool.size` to some higher value, by default it's
 configured to use `3` threads.
 
-### Retrieve a job position in queue
-***
+## How to retrieve a job position in the queue?
+
 A job can be either of three status
 
 * Waiting for processing
@@ -169,6 +169,47 @@ class TestJobPosition {
 
 }
 ```
+
+## How do we scale Rqueue to process millions of message in an hour?
+
+* Use minimum number of queues, utilise same **low throughput** queue for multiple purposes.
+* Distribute queues among multiple machines
+* Group queue using priority group
+
+For queues distribution put some set of queues in one cluster and another set in another cluster.
+Each cluster should process different set of queues.
+
+For example if you've 100 queues and 10 machines then you can create 4 clusters
+
+**Sample cluster setups**
+
+* Cluster1: [M1, M2]
+* Cluster2: [M3, M4]
+* Cluster3: [M5, M6, M7]
+* Cluster4: [M8, M9, M10]
+
+**Sample queue distribution**
+
+* Cluster1 machines (M1, M2) should process only 20 queues Q1, Q2, Q3, ..., Q20
+* Cluster2 machines (M3, M4) should process only 20 queues Q21, Q22, Q23, ..., Q40
+* Cluster3 machines (M5, M6, M7) should process only 28 queues Q41, Q42, Q43, ..., Q68
+* Cluster4 machines (M8, M9, M10) should process only 32 queues Q69, Q70, Q71,..., Q100
+
+Multiple factors can be considered to group queues
+
+* Listener/producer message rate
+* Business vertical
+* Message Criticality
+* Message Type
+
+General rule of thumb is, you should not run a single Rqueue instance with more than 40** queues
+
+** **40** is not a Rqueue limitation, there would be higher number of thread context switching since
+there are some long-running jobs in Rqueue that polls Redis for new messages. If you're using
+priority group than you can have higher number of queues in a single machine as number of
+long-running jobs is proportional to number of priority group, by default each queue has different
+priority group.
+
 
 
 

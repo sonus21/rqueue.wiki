@@ -199,7 +199,7 @@ public class MessageListener {
 }
 ```
 
-** Key points: **
+**Key points:**
 
 * A task would be retried without any further configuration
 * Method arguments are handled automatically, as in above example even task of `Job` type can be
