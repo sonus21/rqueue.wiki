@@ -9,29 +9,35 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
 
 ## Features
 
-* **Message Scheduling** : A message can be scheduled for any arbitrary period
-* **Competing Consumers** multiple messages can be consumed in parallel by different workers.
-* **Message delivery**: It's guaranteed that a message is consumed **at least once**.  (Message
+* **Instant delivery** : Instant execute this message
+* **Message scheduling** : A message can be scheduled for any arbitrary period
+* **Unique message** : Unique message processing for a queue based on the message id
+* **Periodic message** : Process same message at certain interval
+* **Priority tasks** : task having some special priority like high, low, medium
+* **Message delivery** : It's guaranteed that a message is consumed **at least once**.  (Message
   would be consumed by a worker more than once due to the failure in the underlying
   worker/restart-process etc, otherwise exactly one delivery)
-* **Redis cluster** : Redis cluster can be used with driver.
-* **Metrics** : In flight messages, waiting for consumption and delayed messages
-* **Web Dashboard**:  a web dashboard to manage a queue and queue insights including latency
+* **Message retry** : Message would be retried automatically on application crash/failure/restart
+  etc.
 * **Automatic message serialization and deserialization**
-* **Concurrency**: Concurrency of any queue can be configured
+* **Message Multicasting** : Call multiple message listeners on every message
+* **Metrics** : In flight messages, waiting for consumption and delayed messages
+* **Competing Consumers** : multiple messages can be consumed in parallel by different
+  workers/listeners.
+* **Concurrency** : Concurrency of any listener can be configured
 * **Queue Priority** :
     * Group level queue priority(weighted and strict)
     * Sub queue priority(weighted and strict)
+* **Long execution job** : Long running jobs can check in periodically.
 * **Execution Backoff** : Exponential and fixed back off (default fixed back off)
+* **Middleware** :  Add one or more middleware, middlewares are called before listener method.
 * **Callbacks** : Callbacks for dead letter queue, discard etc
-* **Events** 1. Bootstrap event 2. Task execution event.
-* **Unique message** : Unique message processing for a queue based on the message id
-* **Periodic message** : Process same message at certain interval
-* **Redis connection**: A different redis setup can be used for Rqueue
-* **Long execution job**: Long running jobs can check in periodically.
-* **Middleware**:  Add one or more middleware, middlewares are called before listener method.
-* **Message Multiplexing**: Call more than one message listeners on a message.
-* **Reactive Programming**: Supports reactive Redis and spring webflux
+* **Events** : 1. Bootstrap event 2. Task execution event.
+* **Redis connection** : A different redis setup can be used for Rqueue
+* **Redis cluster** : Redis cluster can be used with Lettuce client.
+* **Redis Sentinel** : Redis sentinel can be used with Rqueue.
+* **Reactive Programming** : Supports reactive Redis and spring webflux
+* **Web Dashboard** :  Web dashboard to manage a queue and queue insights including latency
 
 #### NOTE: For Redis cluster, it's required to provide Lettuce client and MASTER [connection](https://github.com/sonus21/rqueue/issues/19)
 
@@ -95,8 +101,11 @@ public class Application {
 
 Rqueue supports two types of tasks.
 
-1. Execute tasks as soon as possible
-2. Delayed tasks (task that would be scheduled at given time or run in 5 minutes)
+1. Instant tasks: execute tasks as soon as possible
+2. Scheduled tasks: task that would be scheduled at given time or run in 5 minutes
+3. Periodic tasks: run the same at a certain interval
+4. Unique tasks: run unique jobs
+5. Priority tasks: task having some special priority like high, low, medium
 
 All messages need to be sent using `RqueueMessageEnqueuer` bean's `enqueueXXX`, `enqueueInXXX`
 and `enqueueAtXXX` methods. It has handful number of `enqueue`, `enqueueIn`, `enqueueAt` methods, we
