@@ -116,7 +116,7 @@ If you have configured a producer and consumer on two different machines then yo
 scheduler on producer machine using
 `rqueue.scheduler.enabled=false` once we turn off Rqueue scheduler on producer application.
 
-You should also set `rqueue.mode=PRODUCER`, otherwise you may observe QueueDoesNotExist error
+You should also set `rqueue.system.mode=PRODUCER`, otherwise you may observe QueueDoesNotExist error
 
 ```text
 +-----------------------+                         +------------------------+
