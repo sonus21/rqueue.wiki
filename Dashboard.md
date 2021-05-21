@@ -1,15 +1,21 @@
-The Rqueue has got a dashboard to see what’s going on, dashboard has multiple components for multiple features.
+The Rqueue has got a dashboard to see what’s going on, dashboard has multiple components for
+multiple features.
 
-* **Latency graph**: Latency for all queues or specific queues on daily basis upto 90 days. Latency has min, max and average latency.
-* **Queue statistics**: How many messages were retried, executed, moved to dead letter, discarded due to retry limit exhaust.
-* **Task Deletion** : Allows to delete any enqueued messages, either it’s in scheduled to be run, or it’s running, or it’s waiting to run.
+* **Latency graph**: Latency for all queues or specific queues on daily basis upto 90 days. Latency
+  has min, max and average latency.
+* **Queue statistics**: How many messages were retried, executed, moved to dead letter, discarded
+  due to retry limit exhaust.
+* **Task Deletion** : Allows to delete any enqueued messages, either it’s in scheduled to be run, or
+  it’s running, or it’s waiting to run.
 * **Queue Insight** : It also allows you to see queue internal messages like SQS dashboard.
 * **Queue Management** : Move tasks from one queue to another
 
 Link: [http://localhost:8080/rqueue](http://localhost:8080/rqueue)
 
 ## Configuration
+
 Add resource handler to handle the static resources.
+
 ```java
   public class MvcConfig implements WebMvcConfigurer {
 
@@ -23,19 +29,34 @@ Add resource handler to handle the static resources.
 }
 ```
 
-All paths are under `/rqueue/**`. for authentication add interceptor(s) that would check for the session etc.
+All paths are under `/rqueue/**`. for authentication add interceptor(s) that would check for the
+session etc.
 
 ## Dashboard Configurations
 
 * `rqueue.web.enable` : Whether web dashboard is enabled or not, by default dashboard is enabled.
-* `rqueue.web.max.message.move.count` : From utility tab one or more messages can be moved to other queue, by default on one request it will move `1000` messages, if you want larger/smaller number of messages to be moved then change this number.
-* `rqueue.web.collect.listener.stats` : Whether the task execution status should be collected or not, when this is enabled than one or more background threads are put in place to aggregate metrics.
-* `rqueue.web.collect.listener.stats.thread.count` : This controls thread count for metrics aggregation.
-* `rqueue.web.statistic.history.day` : By default metrics are stored for 90 days, change this number to accommodate your use case.
-* `rqueue.web.collect.statistic.aggregate.event.count` : The metrics of 500 events are aggregated at once, if you want fast update than you can change this to smaller one while if you want delay the metrics update than you need to increase this number. **Reducing this number will cause more write**
-* `rqueue.web.collect.statistic.aggregate.event.wait.time` : Listeners event are aggregated when one of these two things either we have enough number of events, or the first event was occurred a long time ago, by default an event would wait upto 1 minute of time. If you want aggregation can be delayed then increase this to some higher value or reduce it. Provided time is in **second**.
-* `rqueue.web.collect.statistic.aggregate.shutdown.wait.time` : At the time of application shutdown, there could be some events in the queue those require aggregation. If there are any pending events than a force aggregation is triggered, this parameter controls the waiting time for the force aggregation task. The provided time is in **millisecond**. 
-
+* `rqueue.web.max.message.move.count` : From utility tab one or more messages can be moved to other
+  queue, by default on one request it will move `1000` messages, if you want larger/smaller number
+  of messages to be moved then change this number.
+* `rqueue.web.collect.listener.stats` : Whether the task execution status should be collected or
+  not, when this is enabled than one or more background threads are put in place to aggregate
+  metrics.
+* `rqueue.web.collect.listener.stats.thread.count` : This controls thread count for metrics
+  aggregation.
+* `rqueue.web.statistic.history.day` : By default metrics are stored for 90 days, change this number
+  to accommodate your use case.
+* `rqueue.web.collect.statistic.aggregate.event.count` : The metrics of 500 events are aggregated at
+  once, if you want fast update than you can change this to smaller one while if you want delay the
+  metrics update than you need to increase this number. **Reducing this number will cause more
+  write**
+* `rqueue.web.collect.statistic.aggregate.event.wait.time` : Listeners event are aggregated when one
+  of these two things either we have enough number of events, or the first event was occurred a long
+  time ago, by default an event would wait upto 1 minute of time. If you want aggregation can be
+  delayed then increase this to some higher value or reduce it. Provided time is in **second**.
+* `rqueue.web.collect.statistic.aggregate.shutdown.wait.time` : At the time of application shutdown,
+  there could be some events in the queue those require aggregation. If there are any pending events
+  than a force aggregation is triggered, this parameter controls the waiting time for the force
+  aggregation task. The provided time is in **millisecond**.
 
 Home Page
 ---

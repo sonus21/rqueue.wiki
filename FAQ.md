@@ -175,6 +175,11 @@ class TestJobPosition {
 * Use minimum number of queues, utilise same **low throughput** queue for multiple purposes.
 * Distribute queues among multiple machines
 * Group queue using priority group
+* Increase batch size if you find all threads are not utilized, batch size is configurable for each
+  listener.
+* Disable unwanted features like
+    * Rqueue job feature `rqueue.job.enabled=false`
+    * Delete message immediately `rqueue.message.durability.in-terminal-state=0`
 
 For queues distribution put some set of queues in one cluster and another set in another cluster.
 Each cluster should process different set of queues.

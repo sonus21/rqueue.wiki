@@ -21,13 +21,14 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
   etc.
 * **Automatic message serialization and deserialization**
 * **Message Multicasting** : Call multiple message listeners on every message
+* **Batch Message Polling** : Fetch multiple messages from Redis at once
 * **Metrics** : In flight messages, waiting for consumption and delayed messages
 * **Competing Consumers** : multiple messages can be consumed in parallel by different
   workers/listeners.
 * **Concurrency** : Concurrency of any listener can be configured
 * **Queue Priority** :
-    * Group level queue priority(weighted and strict)
-    * Sub queue priority(weighted and strict)
+  * Group level queue priority(weighted and strict)
+  * Sub queue priority(weighted and strict)
 * **Long execution job** : Long running jobs can check in periodically.
 * **Execution Backoff** : Exponential and fixed back off (default fixed back off)
 * **Middleware** :  Add one or more middleware, middlewares are called before listener method.
@@ -39,20 +40,30 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
 * **Reactive Programming** : Supports reactive Redis and spring webflux
 * **Web Dashboard** :  Web dashboard to manage a queue and queue insights including latency
 
-#### NOTE: For Redis cluster, it's required to provide Lettuce client and MASTER [connection](https://github.com/sonus21/rqueue/issues/19)
+### Requirements
 
-## Configuration
+* Spring 5+
+* Spring boot 2+
+* Lettuce client for Redis cluster
+* Read master preference for Redis cluster
 
-### Spring-boot
+## Getting Started
+
+### Dependency
+
+Snapshot Version: https://s01.oss.sonatype.org/content/repositories/snapshots
+Release Version: [Maven central](https://search.maven.org/search?q=g:com.github.sonus21)
+
+#### Spring-boot
 
 * Get the latest one
   from [Maven central](https://search.maven.org/search?q=g:com.github.sonus21%20AND%20a:rqueue-spring-boot-starter)
 * Add dependency
-    * Gradle
+  * Gradle
     ```groovy
         implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.7.0-RELEASE'
     ```
-    * Maven
+  * Maven
     ```xml
      <dependency>
         <groupId>com.github.sonus21</groupId>
@@ -61,18 +72,16 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
     </dependency>
     ```
 
----
-
-### Spring framework
+#### Spring framework
 
 * Get the latest one
   from [Maven central](https://search.maven.org/search?q=g:com.github.sonus21%20AND%20a:rqueue-spring)
 * Add Dependency
-    * Gradle
+  * Gradle
     ```groovy
         implementation 'com.github.sonus21:rqueue-spring:2.7.0-RELEASE'
     ```
-    * Maven
+  * Maven
     ```xml
      <dependency>
        <groupId>com.github.sonus21</groupId>
@@ -84,6 +93,8 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
 2. Add annotation `EnableRqueue` on application config class
 3. Provide a RedisConnectionFactory bean
 
+### A Simple **Spring** Configuration
+
 ```java
 
 @EnableRqueue
@@ -94,22 +105,13 @@ public class Application {
     // return a redis connection factory
   }
 }
-
 ```
 
-## Message publishing/Task submission
-
-Rqueue supports two types of tasks.
-
-1. Instant tasks: execute tasks as soon as possible
-2. Scheduled tasks: task that would be scheduled at given time or run in 5 minutes
-3. Periodic tasks: run the same at a certain interval
-4. Unique tasks: run unique jobs
-5. Priority tasks: task having some special priority like high, low, medium
+### Message publishing/Task submission
 
 All messages need to be sent using `RqueueMessageEnqueuer` bean's `enqueueXXX`, `enqueueInXXX`
 and `enqueueAtXXX` methods. It has handful number of `enqueue`, `enqueueIn`, `enqueueAt` methods, we
-can use any of these methods based on the use case.
+can use one of them based on the use case.
 
 ```java
 public class MessageService {
@@ -130,18 +132,6 @@ public class MessageService {
     rqueueMessageEnqueuer.enqueueIn("notification-queue", notification, 30 * 1000L);
   }
 
-  // send notification every 60 seconds
-  public void sendEveryMinuteNotification(Notification notification) {
-    rqueueMessageEnqueuer.enqueuePeriodic("notification-queue", notification, 60 * 1000L);
-  }
-
-  //  update payment status uniquely
-  public void updatePaymentStatus(PaymentRequest paymentRequest) {
-    // unique id is  referenceId
-    rqueueMessageEnqueuer
-        .enqueueUnique("payment-update-queue", paymentRequest.getReferenceId(), paymentRequest);
-  }
-
   // enqueue At example
   public void createInvoice(Invoice invoice, Instant instant) {
     rqueueMessageEnqueuer.enqueueAt("invoice-queue", invoice, instant);
@@ -159,21 +149,19 @@ public class MessageService {
   public void sendSms(Sms sms, SmsPriority priority) {
     rqueueMessageEnqueuer.enqueueWithPriority("sms-queue", priority.value(), sms);
   }
+
+  // enqueue periodic job, email should be sent every 30 seconds
+  public void sendPeriodicEmail(Email email) {
+    rqueueMessageEnqueuer.enqueuePeriodic("email-queue", invoice, 30_000);
+  }
+
 }
 ```
 
-## Worker/Consumer/Task executor/Listener
+### Worker/Consumer/Task executor/Listener
 
-Any method that's part of **spring bean**, can be marked as worker/message listener
+Any method that's part of spring bean, can be marked as worker/message listener
 using `RqueueListener` annotation
-
-**Task execution policy:**
-
-1. By default, all tasks would be retried for `Integer.MAX_VALUE` number of times, queue having dead
-   letter queue set would be retried for `3` times, if retry count is not provided.
-2. If we do not need any retry then we need to set retry count to zero
-3. After retrying/executing a task N (>=1) times if we can't execute the given task then the task
-   can be discarded or push to dead-letter-queue
 
 ```java
 
@@ -213,51 +201,55 @@ public class MessageListener {
     log.info("ChatIndexing message: {}", chatIndexing);
   }
 
+  // checkin job example
   @RqueueListener(value = "chat-indexing-weekly", priority = "5", priorityGroup = "chat")
-  public void onMessage(ChatIndexing chatIndexing) {
+  public void onMessage(ChatIndexing chatIndexing,
+      @Header(RqueueMessageHeaders.JOB) com.github.sonus21.rqueue.core.Job job) {
     log.info("ChatIndexing message: {}", chatIndexing);
+    job.checkIn("Chat indexing...");
   }
 }
 ```
 
-**Key points:**
+## Queue Statistics
 
-* A task would be retried without any further configuration
-* Method arguments are handled automatically, as in above example even task of `Job` type can be
-  executed by workers.
+Micrometer based dashboard for queue
 
-Message Headers
----------------
-Rqueue exposed few message headers that can be used for tracing or other purpose.
+[![Grafana Dashboard](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/grafana-dashboard.png)](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/grafana-dashboard.png)
 
-* Message ID `@Header(RqueueMessageHeaders.ID) String messageId`
-* Destination `@Header(RqueueMessageHeaders.DESTINATION) String queueName`
-* Rqueue Message   `@Header(RqueueMessageHeaders.MESSAGE) RqueueMessage message`
+## Web
 
-```java
+Link: [http://localhost:8080/rqueue](http://localhost:8080/rqueue)
 
-@Component
-@Slf4j
-public class MessageListener {
+#### Dashboard
 
-  @RqueueListener(value = "push-notification-queue", numRetries = "3",
-      deadLetterQueue = "failed-notification-queue")
-  public void onMessage(Notification notification,
-      @Header(RqueueMessageHeaders.ID) String messageId) {
-    log.info("Push notification: {} {}", notification, messageId);
-  }
-}
-```
+[![Dashboard](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/stats-graph.png)](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/stats-graph.png)
 
-## Reactive programming (Reactive Redis or Webflux)
+#### Message Waiting For Execution
 
-Rqueue supports reactive programming for Spring Webflux and Reactive Redis. The Reactive feature
-must be enabled using `rqueue.reactive.enabled=true`, by default this is disabled.
+[![Explore Queue](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/queue-explore.png)](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/queue-explore.png)
 
-The only change is between the reactive app and non-reactive app is message enqueue process. The
-application must autowire `ReactiveRqueueMessageEnqueuer` and each enqueue method call
-returns `Mono<XYZ>` and this mono can be converted to blocking call. It can be combined with other
-Mono/Flux to produce result.
+#### Recent jobs details
+
+[![Jobs](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/jobs.png)](https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/jobs.png)
+
+## Status
+
+Rqueue is stable and production ready, it's processing 100K+ messages daily in production
+environment.
+
+**We would love to add your organization name here, if you're one of the Rqueue users, please raise
+a
+PR/[issue](https://github.com/sonus21/rqueue/issues/new?template=i-m-using-rqueue.md&title=Add+my+organisation+in+Rqueue+Users)
+.**
+
+<a href="https://tuneyou.com/"><img src="https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/users/tuneyou.png" width="150" align="middle"/></a>
+&nbsp;&nbsp;
+<a href="https://www.pokerstarssports.eu"><img src="https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/users/pokerstars.png" width="250" align="middle"/></a>
+&nbsp;&nbsp;
+<a href="https://bitbot.plus/"><img src="https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/users/bitbot.png" width="250" align="middle"/></a>
+&nbsp;&nbsp;
+
 
 ## Migration from 1.x to 2.x
 
