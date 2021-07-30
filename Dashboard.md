@@ -32,6 +32,37 @@ Add resource handler to handle the static resources.
 All paths are under `/rqueue/**`. for authentication add interceptor(s) that would check for the
 session etc.
 
+### Adding Path Prefix
+
+Rqueue endpoints and dashboards are available at `/rqueue/**` but it can handle `x-forwarded-prefix`
+header, `x-forwarded-prefix` HTTP header is added as prefix in all urls. Rqueue can be configured to
+use prefix using `rqueue.web.url.prefix` like `rqueue.web.url.prefix=/my-application/`
+
+If path prefix is configured then static file resource handler must be configured to handle the
+static files otherwise dashboard will not work.
+
+Link: [http://localhost:8080/my-application/rqueue](http://localhost:8080/my-application/rqueue)
+
+
+```java
+public class MvcConfig implements WebMvcConfigurer {
+
+  @Value("${rqueue.web.url.prefix:}")
+  private String rqueueWebUrlPrefix;
+
+  @Override
+  public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    if (!StringUtils.isEmpty(rqueueWebUrlPrefix)) {
+      registry
+          .addResourceHandler(rqueueWebUrlPrefix + "/**")
+          .addResourceLocations("classpath:/public/");
+    } else if (!registry.hasMappingForPattern("/**")) {
+      registry.addResourceHandler("/**").addResourceLocations("classpath:/public/");
+    }
+  }
+}
+```
+
 ## Dashboard Configurations
 
 * `rqueue.web.enable` : Whether web dashboard is enabled or not, by default dashboard is enabled.

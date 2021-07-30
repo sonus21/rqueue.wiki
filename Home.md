@@ -27,8 +27,8 @@ services code is in Spring/Spring Boot. It supports Spring and Spring Boot frame
   workers/listeners.
 * **Concurrency** : Concurrency of any listener can be configured
 * **Queue Priority** :
-  * Group level queue priority(weighted and strict)
-  * Sub queue priority(weighted and strict)
+    * Group level queue priority(weighted and strict)
+    * Sub queue priority(weighted and strict)
 * **Long execution job** : Long running jobs can check in periodically.
 * **Execution Backoff** : Exponential and fixed back off (default fixed back off)
 * **Middleware** :  Add one or more middleware, middlewares are called before listener method.
@@ -59,36 +59,36 @@ Release Version: [Maven central](https://search.maven.org/search?q=g:com.github.
 * Get the latest one
   from [Maven central](https://search.maven.org/search?q=g:com.github.sonus21%20AND%20a:rqueue-spring-boot-starter)
 * Add dependency
-  * Gradle
-    ```groovy
-        implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.7.0-RELEASE'
-    ```
-  * Maven
-    ```xml
-     <dependency>
-        <groupId>com.github.sonus21</groupId>
-        <artifactId>rqueue-spring-boot-starter</artifactId>
-        <version>2.7.0-RELEASE</version>
-    </dependency>
-    ```
+    * Gradle
+      ```groovy
+          implementation 'com.github.sonus21:rqueue-spring-boot-starter:2.9.0-RELEASE'
+      ```
+    * Maven
+      ```xml
+       <dependency>
+          <groupId>com.github.sonus21</groupId>
+          <artifactId>rqueue-spring-boot-starter</artifactId>
+          <version>2.9.0-RELEASE</version>
+      </dependency>
+      ```
 
 #### Spring framework
 
 * Get the latest one
   from [Maven central](https://search.maven.org/search?q=g:com.github.sonus21%20AND%20a:rqueue-spring)
 * Add Dependency
-  * Gradle
-    ```groovy
-        implementation 'com.github.sonus21:rqueue-spring:2.7.0-RELEASE'
-    ```
-  * Maven
-    ```xml
-     <dependency>
-       <groupId>com.github.sonus21</groupId>
-       <artifactId>rqueue-spring</artifactId>
-       <version>2.7.0-RELEASE</version>
-     </dependency>
-    ```
+    * Gradle
+      ```groovy
+          implementation 'com.github.sonus21:rqueue-spring:2.9.0-RELEASE'
+      ```
+    * Maven
+      ```xml
+       <dependency>
+         <groupId>com.github.sonus21</groupId>
+         <artifactId>rqueue-spring</artifactId>
+         <version>2.9.0-RELEASE</version>
+       </dependency>
+      ```
 
 2. Add annotation `EnableRqueue` on application config class
 3. Provide a RedisConnectionFactory bean
@@ -249,7 +249,6 @@ PR/[issue](https://github.com/sonus21/rqueue/issues/new?template=i-m-using-rqueu
 &nbsp;&nbsp;
 <a href="https://bitbot.plus/"><img src="https://raw.githubusercontent.com/sonus21/rqueue/master/docs/static/users/bitbot.png" width="250" align="middle"/></a>
 &nbsp;&nbsp;
-
 
 ## Migration from 1.x to 2.x
 

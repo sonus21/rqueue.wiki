@@ -155,31 +155,37 @@ Generally any message can be converted to and from without any problems, though 
 by providing an implementation `org.springframework.messaging.converter.MessageConverter`, this
 message converter must implement both the methods of `MessageConverter` interface. Implementation
 must make sure the return type of method `toMessage` is `Message<String>` while as in the case
-of `fromMessage` a object can be returned as well.
+of `fromMessage` any object can be returned as well.
+
+We can configure message converter only using application configuration using property
+`rqueue.message.converter.provider.class=com.example.MyMessageConverterProvider`
+
+MyMessageConverterProvider class must
+implement `com.github.sonus21.rqueue.converter.MessageConverterProvider` interface.
 
 ```java
-class RqueueConfiguration {
+class MyMessageConverterProvider implements MessageConverterProvider {
 
-  @Bean
-  public SimpleRqueueListenerContainerFactory simpleRqueueListenerContainerFactory() {
-    SimpleRqueueListenerContainerFactory factory = new SimpleRqueueListenerContainerFactory();
-    //...
-    MessageConverter messageConverter = new SomeFancyMessageConverter();
-    List<MessageConverter> messageConverters = new ArrayList<>();
-    messageConverters.add(messageConverter);
-    factory.setMessageConverters(messageConverters);
-    return factory;
+  @Override
+  public MessageConverter getConverter() {
+    // here any message converter can be returned except null 
+    return new MyMessageConverter();
   }
 }
 ```
 
-More than one message converter can be used as well, when more than one message converters are
-provided then they are used in the order, whichever returns **non null** value is used.
+The default implementation is `DefaultMessageConverterProvider`, ths converter
+returns `DefaultRqueueMessageConverter`. DefaultRqueueMessageConverter can decode/encode most of the
+messages, but it will have problem when message classes are not shared across application. If you do
+not want to share class as jar files then you can
+use `com.github.sonus21.rqueue.converter.JsonMessageConverter`
+or `org.springframework.messaging.converter.MappingJackson2MessageConverter`  these converters
+produce `JSON` data. Other implementation can be used as well MessagePack, ProtoBuf etc
 
 ## Additional Configuration
 
-* `rqueue.retry.per.poll` : The number of times, a polled message should be tried before declaring
-  it dead or putting it back in the simple queue. The default value is `1`, that means a message
-  would be executed only once and next execution will happen on next poll. While if we increase this
+* `rqueue.retry.per.poll`: The number of times, a polled message should be tried before declaring it
+  dead or putting it back in the simple queue. The default value is `1`, that means a message would
+  be executed only once and next execution will happen on next poll. While if we increase this
   to `N` then the polled message would be tries consecutively N times before it will be made
   available for other listeners.
