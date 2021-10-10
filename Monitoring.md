@@ -6,7 +6,7 @@ NOTE: Rqueue support micrometer library for monitoring.
 
 * **queue.size** : number of tasks to be run
 * **dead.letter.queue.size** : number of tasks in the dead letter queue
-* **delayed.queue.size** : number of tasks scheduled for later time, it's an approximate number,
+* **scheduled.queue.size** : number of tasks scheduled for later time, it's an approximate number,
   since some tasks might not have moved to be processed despite best efforts
 * **processing.queue.size** : number of tasks are being processed. It's also an approximate number
   due to retry and tasks acknowledgements.

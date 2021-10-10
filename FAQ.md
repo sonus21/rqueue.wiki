@@ -215,6 +215,49 @@ priority group than you can have higher number of queues in a single machine as 
 long-running jobs is proportional to number of priority group, by default each queue has different
 priority group.
 
+## Rqueue is using significantly large amount of Redis Memory
+
+Rqueue stores completed jobs and messages in Redis for 30 minutes, this feature can be turned off if
+you don't need visibility about completed jobs and messages. To turn off we need to set following
+properties as
+
+`rqueue.job.enabled=false`
+`rqueue.message.durability.in-terminal-state=0`
+
+## How to consume events from dead letter queue?
+
+By default, jobs/messages sent to dead letter queue are not consumable, but we can set additional
+fields in `RqueueListener` to enable message consumable feature.
+
+In the main listener set dead letter queue name using `deadLetterQueue` field and enable consumable
+feature using `deadLetterQueueListenerEnabled` once these are set add another listener to consume
+events from dead letter queue.
+
+```java
+
+@Component
+@Sl4j
+class ReservationRequestMessageConsumer {
+
+  @RqueueListener(
+      value = "reservation.request.queue",
+      deadLetterQueue = "reservation.request.dead.letter.queue.name",
+      deadLetterQueueListenerEnabled = "true",
+      numRetries = "3")
+  public void onMessageReservationRequest(ReservationRequest request) throws Exception {
+    log.info("ReservationRequest {}", request);
+    //TODO
+  }
+
+  @RqueueListener(value = "reservation.request.dead.letter.queue", numRetries = "1")
+  public void onMessageReservationRequestDeadLetterQueue(
+      ReservationRequest request, @Header(RqueueMessageHeaders.MESSAGE) RqueueMessage rqueueMessage)
+      throws Exception {
+    log.info("ReservationRequest Dead Letter Queue{}", request);
+    //TODO
+  }
+}
+```
 
 
 

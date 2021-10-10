@@ -64,14 +64,14 @@ to deletion of all tasks. Due to this Rqueue prefix all of it's key.
   can lead to `Cross Slot` error.
 * `rqueue.simple.queue.prefix:queue` : Prefix to be used for the simple queue (`LIST`), by default
   it used `queue`, so each key would look like `__rq::queue::XYZ`
-* `rqueue.delayed.queue.prefix` :  Prefix to be used for the delayed queue (`ZSET`), by default it's
+* `rqueue.scheduled.queue.prefix` :  Prefix to be used for the delayed queue (`ZSET`), by default it's
   configured to use `d-queue::`, therefor each scheduled `ZSET` key would look
   like `__rq::d-queue::XYZ`
-* `rqueue.delayed.queue.channel.prefix`: Rqueue communicates with Redis using Redis pub/sub for some
-  use cases, this channel is used when the message from delayed queue must be moved to simple queue
+* `rqueue.scheduled.queue.channel.prefix`: Rqueue communicates with Redis using Redis pub/sub for some
+  use cases, this channel is used when the message from scheduled queue must be moved to simple queue
   for processing. Default value is `p-channel`.
 * `rqueue.processing.queue.name.prefix`:  Prefix to be used for the processing queue (`ZSET`), by
-  default it's configured to use `p-queue::`, therefor each processing `ZSET` key would look
+  default it's configured to use `p-queue::`, there for each processing `ZSET` key would look
   like `__rq::p-queue::XYZ`. This queue is used to provide at least once message delivery.
 * `rqueue.processing.queue.channel.prefix`: Rqueue communicates with Redis using Redis pub/sub for
   some use cases, this channel is used when the message from processing queue must be moved to

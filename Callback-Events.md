@@ -111,3 +111,20 @@ class RqueueConfiguration {
 }
 ```
 
+Events
+------------
+
+Rqueue generates two types of **application** events one for the Rqueue container start/shutdown and
+one for the task execution status.
+
+#### Job/Task Execution Event
+
+On the completion of each task Rqueue generated `RqueueExecutionEvent`, the application can listen
+to this event. This event has a job object that can provide all the information this job.
+
+#### Application Bootstrap Event
+
+Once RqueueListenerContainer is started it will emit one `RqueueBootstrapEvent`, this event is
+generated post container shutdown. This event can be used for different purpose like queue
+registration, cleaning up some local state etc.
+

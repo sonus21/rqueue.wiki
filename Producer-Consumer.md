@@ -145,7 +145,7 @@ supported configurations.
   scheduler using this flag.
 * `rqueue.scheduler.listener.shared=true` Rqueue scheduler communicated with Redis consumer Redis
   PUB/SUB. This communication allows Rqueue to handle the message where messages have not been moved
-  from delayed/processing queue to original queue. Rqueue uses RedisMessageListenerContainer of
+  from scheduled/processing queue to original queue. Rqueue uses RedisMessageListenerContainer of
   Spring Redis data to handle the Redis PUB/SUB communication. If you're using same Redis connection
   than the same RedisMessageListenerContainer container can be used shared for the Application and
   Rqueue code. The sharing of  `RedisMessageListenerContainer` container is controlled using this
@@ -154,7 +154,7 @@ supported configurations.
   setting.
 * `rqueue.scheduler.auto.start=true` Rqueue scheduler also have thread pools, that handles the
   message. If you would like to use only event based message movement than set auto start as false.
-* `rqueue.scheduler.delayed.message.thread.pool.size=5` There could be many delayed queues, in that
+* `rqueue.scheduler.scheduled.message.thread.pool.size=5` There could be many delayed queues, in that
   case Rqueue has to move more messages from ZSET to LIST. In such cases, you can increase thread
   pool size, the number of threads used for message movement is minimum of queue count and pool
   size.
@@ -162,8 +162,8 @@ supported configurations.
   processing queue as well, if you're seeing large number of dead messages in processing queue, then
   you should increase the thread pool size. Processing queue is used for at least once message
   delivery guarantee.
-* `rqueue.scheduler.delayed.message.time.interval=5000` At what interval message should be moved
-  from delayed queue to normal queue. The default value is 5 seconds, that means, you can observe
+* `rqueue.scheduler.scheduled.message.time.interval=5000` At what interval message should be moved
+  from scheduled queue to normal queue. The default value is 5 seconds, that means, you can observe
   minimum delay of 5 seconds in delayed message consumption.
 
 ### Dead Letter Queue Consumer/Listener
